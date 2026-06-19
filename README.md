@@ -35,6 +35,10 @@ A fork of [vercel-labs/json-render](https://github.com/vercel-labs/json-render) 
 
 The generate route is pointed at the OpenAI-compatible **ai.mm.mk** gateway (default model `anthropic/claude-haiku-4.5`) via `AI_API_URL` / `AI_API_KEY` / `AI_GATEWAY_MODEL`.
 
+## License
+
+This is a fork of [vercel-labs/json-render](https://github.com/vercel-labs/json-render), licensed under the **Apache License 2.0** — the same license as upstream. Original work © 2025 Vercel Inc.; fork modifications © 2026 pch007 and contributors. See [`LICENSE`](LICENSE) for the full text and [`NOTICE`](NOTICE) for the attribution and a summary of changes.
+
 ---
 
 # json-render
