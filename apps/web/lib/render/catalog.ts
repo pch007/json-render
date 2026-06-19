@@ -35,9 +35,11 @@ export const playgroundCatalog = defineCatalog(schema, {
         justify: z
           .enum(["start", "center", "end", "between", "around"])
           .nullable(),
+        wrap: z.boolean().nullable(),
       }),
       slots: ["default"],
-      description: "Flex container for layouts",
+      description:
+        "Flex container for layouts. Horizontal stacks wrap by default; set wrap:false to keep children on a single row that scrolls horizontally — use this for Kanban boards and column layouts where columns must sit side by side.",
       example: { direction: "vertical", gap: "md" },
     },
 
@@ -47,7 +49,8 @@ export const playgroundCatalog = defineCatalog(schema, {
         gap: z.enum(["sm", "md", "lg"]).nullable(),
       }),
       slots: ["default"],
-      description: "Grid layout (1-6 columns)",
+      description:
+        "Grid layout (1-7 columns). Use columns:7 for weekly/monthly calendar grids (one column per weekday).",
       example: { columns: 3, gap: "md" },
     },
 
@@ -71,7 +74,7 @@ export const playgroundCatalog = defineCatalog(schema, {
       }),
       events: ["change"],
       description:
-        "Tab navigation. Use { $bindState } on value for active tab binding.",
+        "Tab navigation with panels. Provide one child element per tab, in the SAME order as the tabs array — children map positionally (children[0] is the panel for tabs[0], etc.). The matching child is shown when its tab is active. Use { $bindState } on value for active-tab binding.",
     },
 
     Accordion: {
@@ -86,6 +89,31 @@ export const playgroundCatalog = defineCatalog(schema, {
       }),
       description:
         "Collapsible sections. Items as [{title, content}]. Type 'single' (default) or 'multiple'.",
+    },
+
+    Timeline: {
+      props: z.object({
+        items: z.array(
+          z.object({
+            title: z.string(),
+            description: z.string().nullable(),
+            date: z.string().nullable(),
+            status: z.enum(["completed", "current", "upcoming"]).nullable(),
+          }),
+        ),
+      }),
+      description:
+        "Vertical timeline showing ordered events, steps, or historical milestones. Items as [{title, description, date, status}]. status: 'completed' (green dot), 'current' (blue dot), 'upcoming' (gray dot).",
+      example: {
+        items: [
+          {
+            title: "Project Kickoff",
+            description: "Team aligned on goals",
+            date: "Jan 2026",
+            status: "completed",
+          },
+        ],
+      },
     },
 
     Collapsible: {
@@ -173,22 +201,90 @@ export const playgroundCatalog = defineCatalog(schema, {
     Image: {
       props: z.object({
         alt: z.string(),
+        src: z.string().nullable(),
         width: z.number().nullable(),
         height: z.number().nullable(),
       }),
-      description: "Placeholder image (displays alt text in a styled box)",
+      description:
+        "Image. If 'src' (a URL) is set, renders the real image (object-cover); otherwise a placeholder box with the alt text. For realistic demo photos use Lorem Picsum: https://picsum.photos/seed/<unique-word>/<width>/<height> (e.g. https://picsum.photos/seed/mountains/600/400) — vary the seed per image for different photos.",
+    },
+
+    Map: {
+      props: z.object({
+        query: z.string(),
+        zoom: z.number().nullable(),
+        height: z.number().nullable(),
+      }),
+      description:
+        "Embedded interactive map centered on a location. 'query' is an address or place name (e.g. '350 5th Ave, New York, NY' or 'Eiffel Tower, Paris'). Optional zoom (1-20, default 14) and height in px (default 320). Use for contact pages, store locators, event venues.",
+      example: {
+        query: "350 5th Ave, New York, NY 10118",
+        zoom: 15,
+        height: 320,
+      },
+    },
+
+    Pressable: {
+      props: z.object({}),
+      events: ["press"],
+      slots: ["default"],
+      description:
+        "Clickable container that wraps any content (children) and emits a press event — bind on.press to a setState action. Use for clickable cards, list rows, and image thumbnails (e.g. a photo-gallery lightbox: a Pressable around a thumbnail Image that opens a Dialog).",
+    },
+
+    Lightbox: {
+      props: z.object({
+        images: z.array(
+          z.object({
+            src: z.string(),
+            caption: z.string().nullable(),
+          }),
+        ),
+        columns: z.number().nullable(),
+      }),
+      description:
+        "Self-contained photo gallery with a built-in fullscreen lightbox. Provide images as [{src, caption}] using real photo URLs (https://picsum.photos/seed/<unique-word>/600/600, different seed per image). Renders a thumbnail grid (columns 2-6, default 3); clicking a thumbnail opens a fullscreen overlay with the large photo, caption, prev/next arrows, counter, and close (Esc / click-outside / ✕). Manages its own open state internally — no setState, openPath, or Dialog needed. This is the CORRECT way to build an image gallery with a lightbox.",
+      example: {
+        columns: 3,
+        images: [
+          {
+            src: "https://picsum.photos/seed/alps/600/600",
+            caption: "The Alps",
+          },
+        ],
+      },
+    },
+
+    Modal: {
+      props: z.object({
+        triggerLabel: z.string(),
+        triggerVariant: z
+          .enum(["primary", "secondary", "outline", "danger"])
+          .nullable(),
+        title: z.string().nullable(),
+        description: z.string().nullable(),
+        size: z.enum(["sm", "md", "lg"]).nullable(),
+      }),
+      slots: ["default"],
+      description:
+        "Self-contained modal. The Modal element ITSELF renders the clickable trigger button (text = triggerLabel, styled by triggerVariant) and IS that button in the layout — place it exactly where the trigger should appear. Clicking it opens a centered overlay containing this element's children, with an optional title/description header and close (Esc / click-outside / ✕). It manages its own open state. CRITICAL: do NOT add a separate Button to open it, and do NOT attach any setState / openPath / on.press action — the Modal needs none of that. One Modal element = one trigger button + its popup. Use this (NOT Dialog + setState) for every click-to-open modal: confirmations, detail popups, modal forms. Put the modal body as this element's children.",
+      example: {
+        triggerLabel: "Open details",
+        title: "Details",
+        size: "md",
+      },
     },
 
     Icon: {
       props: z.object({
         name: z.string(),
-        size: z.enum(["sm", "md", "lg"]).nullable(),
+        size: z.enum(["sm", "md", "lg", "xl", "2xl", "3xl"]).nullable(),
         color: z
           .enum(["default", "muted", "primary", "success", "warning", "danger"])
           .nullable(),
       }),
       description:
-        "Lucide icon by name. PascalCase: MapPin, Mail, Globe, Calendar, Star, Heart, Check, X, ArrowRight, Phone, Building, Clock, Shield, Zap, Users, Eye, Download, Upload, Search, Filter, Settings, Bell, ChevronRight, ExternalLink, Info, AlertTriangle, CheckCircle, XCircle. Use in horizontal Stacks with Text for icon+label patterns. Never use emoji — always use Icon.",
+        "Lucide icon by name. PascalCase: MapPin, Mail, Globe, Calendar, Star, Heart, Check, X, ArrowRight, Phone, Building, Clock, Shield, Zap, Users, Eye, Download, Upload, Search, Filter, Settings, Bell, ChevronRight, ExternalLink, Info, AlertTriangle, CheckCircle, XCircle. Sizes sm/md/lg are inline (16-24px); xl/2xl/3xl (32/48/64px) are for hero illustrations, empty states, and 404 pages. Use in horizontal Stacks with Text for icon+label patterns. Never use emoji — always use Icon.",
     },
 
     Avatar: {
